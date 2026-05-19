@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Navigation } from "lucide-react";
@@ -8,7 +8,7 @@ import goongjs from "@goongmaps/goong-js";
 
 interface GoongMapSearchProps {
   map: goongjs.Map | null;
-  mapsApiKey: string;
+  mapsApiKey?: string;
   servicesApiKey: string;
   onLocationSelect: (location: {
     lat: number;
@@ -17,15 +17,46 @@ interface GoongMapSearchProps {
   }) => void;
 }
 
+interface GoongPrediction {
+  place_id?: string;
+  description: string;
+  structured_formatting?: {
+    main_text?: string;
+    secondary_text?: string;
+  };
+}
+
+interface GoongAutocompleteResponse {
+  predictions?: GoongPrediction[];
+}
+
+interface GoongPlaceDetailResponse {
+  result?: {
+    geometry?: {
+      location: {
+        lat: number;
+        lng: number;
+      };
+    };
+    formatted_address?: string;
+    name?: string;
+  };
+}
+
+interface GoongGeocodeResponse {
+  results?: {
+    formatted_address?: string;
+  }[];
+}
+
 const GoongMapSearch: React.FC<GoongMapSearchProps> = ({
   map,
-  mapsApiKey,
   servicesApiKey,
   onLocationSelect,
 }) => {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [suggestions, setSuggestions] = useState<GoongPrediction[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const isXS = useIsXS();
 
@@ -38,7 +69,7 @@ const GoongMapSearch: React.FC<GoongMapSearchProps> = ({
           query
         )}&location=21.0285,105.8542&radius=50000`
       );
-      const data = await response.json();
+      const data = (await response.json()) as GoongAutocompleteResponse;
 
       if (data.predictions) {
         setSuggestions(data.predictions);
@@ -54,7 +85,7 @@ const GoongMapSearch: React.FC<GoongMapSearchProps> = ({
       const response = await fetch(
         `https://rsapi.goong.io/Place/Detail?place_id=${placeId}&api_key=${servicesApiKey}`
       );
-      const data = await response.json();
+      const data = (await response.json()) as GoongPlaceDetailResponse;
 
       if (data.result && data.result.geometry) {
         const location = {
@@ -100,7 +131,7 @@ const GoongMapSearch: React.FC<GoongMapSearchProps> = ({
       const geoResponse = await fetch(
         `https://rsapi.goong.io/Geocode?latlng=${lat},${lng}&api_key=${servicesApiKey}`
       );
-      const geoData = await geoResponse.json();
+      const geoData = (await geoResponse.json()) as GoongGeocodeResponse;
 
       let address = t("goongMapSearch.currentLocation");
       if (geoData.results && geoData.results.length > 0) {

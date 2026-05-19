@@ -42,6 +42,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useTranslation } from "@/hooks/useTranslation";
+import type { Database } from "@/integrations/supabase/types";
+
+type SupportPointRow = Database["public"]["Tables"]["support_points"]["Row"] & {
+  owner?: {
+    name: string | null;
+  } | null;
+};
 
 const AdminSupportPoints: React.FC = () => {
   const queryClient = useQueryClient();
@@ -142,7 +149,7 @@ const AdminSupportPoints: React.FC = () => {
     );
   }
 
-  const getStatusBadge = (point: any) => {
+  const getStatusBadge = (point: SupportPointRow) => {
     if (!point.is_active) {
       return <Badge variant="secondary">Không hoạt động</Badge>;
     }

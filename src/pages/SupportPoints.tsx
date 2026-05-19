@@ -50,7 +50,9 @@ interface SupportPoint {
   latitude: number;
   longitude: number;
   address?: string;
-  contact_info: any;
+  contact_info: {
+    phone?: string;
+  } | null;
   owner_id: string;
   created_at: string | null;
   updated_at: string | null;
